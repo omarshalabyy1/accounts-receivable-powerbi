@@ -1,49 +1,45 @@
-/// Fixed ageing bands (days past due) and their risk label; sorted by the band order.
+/// Ageing bands for days past due, from No Due Date (not invoiced) to Above 1 Year Late, with a risk label for each; sorted by band.
 table Aging
-	lineageTag: 826fc6e7-1b0d-4ba4-b865-93184db4ebe7
+	lineageTag: b436759a-e183-5061-9445-37235d077e99
 
+	/// Surrogate key of the band, also the sort order. Hidden: only joins and sorts.
+	column 'Aging Key'
+		dataType: int64
+		isKey
+		isHidden
+		lineageTag: d5fb6619-ca90-58e5-9357-315fa60382b6
+		summarizeBy: none
+		sourceColumn: Aging Key
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Band of days past due, for example 31-60 Days Late.
 	column 'Aging Bucket'
 		dataType: string
-		lineageTag: f275c866-59ad-460d-8760-9d20de63c1de
+		lineageTag: 3af3166c-ace6-5908-8ac8-bdf654c45873
 		summarizeBy: none
-		sourceColumn: [Aging Bucket]
-		sortByColumn: 'Aging Bucket Sort'
+		sourceColumn: Aging Bucket
+		sortByColumn: 'Aging Key'
 
 		annotation SummarizationSetBy = Automatic
 
+	/// Risk label of the band: Current, Past Due, Overdue, High Risk, Critical or Bad Debt.
 	column 'Aging Analysis'
 		dataType: string
-		lineageTag: f54010b2-27c9-4f36-a7d6-cf003987b1fa
+		lineageTag: c40637a8-b8e3-5e22-b1cd-93caa0eefc08
 		summarizeBy: none
-		sourceColumn: [Aging Analysis]
-		sortByColumn: 'Aging Bucket Sort'
+		sourceColumn: Aging Analysis
+		sortByColumn: 'Aging Key'
 
 		annotation SummarizationSetBy = Automatic
 
-	column 'Aging Bucket Sort'
-		dataType: int64
-		lineageTag: 3114fdd5-23ab-42fe-a32b-cea89ac93433
-		summarizeBy: none
-		sourceColumn: [Aging Bucket Sort]
-
-		annotation SummarizationSetBy = Automatic
-
-	partition Aging = calculated
+	partition Aging = m
 		mode: import
 		source =
-				DATATABLE (
-				    "Aging Bucket", STRING,
-				    "Aging Analysis", STRING,
-				    "Aging Bucket Sort", INTEGER,
-				    {
-				        { "No Due Date", "No Invoice", 0 },
-				        { "On Time", "On Time", 1 },
-				        { "1-30 Days Late", "Current", 2 },
-				        { "31-60 Days Late", "Past Due", 3 },
-				        { "61-90 Days Late", "Overdue", 4 },
-				        { "91-180 Days Late", "High Risk", 5 },
-				        { "181-365 Days Late", "Critical", 6 },
-				        { "Above 1 Year Late", "Bad Debt", 7 }
-				    }
-				)
-
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "dim_aging.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"aging_key", Int64.Type}, {"aging_bucket", type text}, {"aging_analysis", type text}}, "en-US"),
+				    Renamed = Table.RenameColumns(Typed, {{"aging_key", "Aging Key"}, {"aging_bucket", "Aging Bucket"}, {"aging_analysis", "Aging Analysis"}})
+				in
+				    Renamed

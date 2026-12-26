@@ -1,0 +1,110 @@
+/// One row per receipt applied to a billing line: the cash that settled it. A line has at most one receipt and it covers the whole billed amount; one receipt number can settle several lines, so a row is a receipt applied to a line.
+table Receipt
+	lineageTag: 6eac7cb8-6f1b-5a5d-8910-075f177941bd
+
+	/// Surrogate key of the receipt row. Hidden: only joins and sorts.
+	column 'Receipt Key'
+		dataType: int64
+		isKey
+		isHidden
+		lineageTag: cae77b8e-34c2-579b-887d-795676346752
+		summarizeBy: none
+		sourceColumn: Receipt Key
+
+		annotation SummarizationSetBy = Automatic
+
+	/// The billing line this receipt settled. Not a relationship: the facts share dimensions instead. Hidden: kept to trace the row back to its line.
+	column 'Billing Line Key'
+		dataType: int64
+		isHidden
+		lineageTag: 3f42aad1-a119-598f-8745-21c45ec3f43e
+		summarizeBy: none
+		sourceColumn: Billing Line Key
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Key of the client of the line. Hidden: use the columns of the table it points to.
+	column 'Client Key'
+		dataType: int64
+		isHidden
+		lineageTag: 323375d0-3222-5e1e-ac1f-276cf36ad195
+		summarizeBy: none
+		sourceColumn: Client Key
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Key of the managing director and department of the line. Hidden: use the columns of the table it points to.
+	column 'MD Department Key'
+		dataType: int64
+		isHidden
+		lineageTag: 121f1464-e136-5c72-9a25-4c606f9db834
+		summarizeBy: none
+		sourceColumn: MD Department Key
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Key of the ageing band of the line. Hidden: use the columns of the table it points to.
+	column 'Aging Key'
+		dataType: int64
+		isHidden
+		lineageTag: e3ac3a73-3a5f-5323-82ce-ba2922a450fc
+		summarizeBy: none
+		sourceColumn: Aging Key
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Invoice date of the line the receipt settled. Joins to Date (active), so collections follow the invoice date like every other amount. Hidden: use Date.
+	column 'Invoice Date'
+		dataType: dateTime
+		isHidden
+		formatString: dd mmm yyyy
+		lineageTag: 1d98ed3e-f7df-555c-b53e-195922ae9065
+		summarizeBy: none
+		sourceColumn: Invoice Date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Day the cash was received. Joins to Date as an inactive relationship, used by Collected by Receipt Date. Hidden: use Date.
+	column 'Receipt Date'
+		dataType: dateTime
+		isHidden
+		formatString: dd mmm yyyy
+		lineageTag: 3b679c4d-3919-5ca4-b698-e0e2bbeb80fe
+		summarizeBy: none
+		sourceColumn: Receipt Date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Receipt (transfer) reference as recorded. One number can appear on several rows.
+	column 'Receipt Number'
+		dataType: string
+		lineageTag: 6a5eabd6-9e6c-54f8-8599-b02d22de0f98
+		summarizeBy: none
+		sourceColumn: Receipt Number
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Cash received for the line, including VAT/GST. Hidden: use the Total Collected Amount measure.
+	column 'Collected Amount'
+		dataType: double
+		isHidden
+		lineageTag: d3feb8e3-9a29-5c8e-85c6-1dbae4604962
+		summarizeBy: none
+		sourceColumn: Collected Amount
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Receipt = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "fact_receipt.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"receipt_key", Int64.Type}, {"billing_line_key", Int64.Type}, {"client_key", Int64.Type}, {"md_dept_key", Int64.Type}, {"aging_key", Int64.Type}, {"invoice_date", type date}, {"receipt_date", type date}, {"receipt_number", type text}, {"collected_amount", type number}}, "en-US"),
+				    Renamed = Table.RenameColumns(Typed, {{"receipt_key", "Receipt Key"}, {"billing_line_key", "Billing Line Key"}, {"client_key", "Client Key"}, {"md_dept_key", "MD Department Key"}, {"aging_key", "Aging Key"}, {"invoice_date", "Invoice Date"}, {"receipt_date", "Receipt Date"}, {"receipt_number", "Receipt Number"}, {"collected_amount", "Collected Amount"}})
+				in
+				    Renamed

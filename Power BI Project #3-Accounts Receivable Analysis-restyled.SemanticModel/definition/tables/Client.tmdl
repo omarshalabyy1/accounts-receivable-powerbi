@@ -1,20 +1,53 @@
-/// One row per client; filters the fact by Client Name.
+/// One row per client. A client has exactly one project code, so Client and Project are one table. Filters the three facts.
 table Client
-	lineageTag: fa58e4c9-b11f-44ff-8b68-4bd3fcf457e9
+	lineageTag: 16b8d0c0-862d-5f16-8252-2cf03aa805de
 
-	column 'Client Name'
-		dataType: string
-		lineageTag: 600b7f85-9ee8-410a-a22d-664317d259eb
+	/// Surrogate key of the client. Hidden: only joins and sorts.
+	column 'Client Key'
+		dataType: int64
+		isKey
+		isHidden
+		lineageTag: c435c8e7-1823-5033-92c3-136321f53261
 		summarizeBy: none
-		sourceColumn: [Client Name]
+		sourceColumn: Client Key
 
 		annotation SummarizationSetBy = Automatic
 
-	partition Client = calculated
+	/// Name of the client.
+	column 'Client Name'
+		dataType: string
+		lineageTag: 64156592-a8c9-5324-820b-6fb26ba4a5fe
+		summarizeBy: none
+		sourceColumn: Client Name
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Code of the client's project. One code per client.
+	column 'Project Code'
+		dataType: string
+		lineageTag: c4135a62-5412-59e4-a652-a2a51972fff8
+		summarizeBy: none
+		sourceColumn: Project Code
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Payment terms agreed with the client, in days from invoice submission. The same for every line of the client.
+	column 'Payment Days'
+		dataType: int64
+		formatString: 0
+		lineageTag: 8cef00b2-79e9-51a8-80d6-473eaab5acc2
+		summarizeBy: none
+		sourceColumn: Payment Days
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Client = m
 		mode: import
 		source =
-				FILTER (
-				    DISTINCT ( SELECTCOLUMNS ( 'Entity Name (Data)', "Client Name", 'Entity Name (Data)'[Client Name] ) ),
-				    NOT ISBLANK ( [Client Name] )
-				)
-
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "dim_client.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"client_key", Int64.Type}, {"client_name", type text}, {"project_code", type text}, {"payment_days", Int64.Type}}, "en-US"),
+				    Renamed = Table.RenameColumns(Typed, {{"client_key", "Client Key"}, {"client_name", "Client Name"}, {"project_code", "Project Code"}, {"payment_days", "Payment Days"}})
+				in
+				    Renamed

@@ -20,14 +20,14 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Project"
+                      "Entity": "MD Department"
                     }
                   },
-                  "Property": "Project Department"
+                  "Property": "Department"
                 }
               },
-              "queryRef": "Project.Project Department",
-              "nativeQueryRef": "Project Department",
+              "queryRef": "MD Department.Department",
+              "nativeQueryRef": "Department",
               "active": true
             }
           ]

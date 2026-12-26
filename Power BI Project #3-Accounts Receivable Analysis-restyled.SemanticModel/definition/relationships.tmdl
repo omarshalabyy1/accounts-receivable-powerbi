@@ -1,38 +1,72 @@
-relationship 5df4696e-4d4f-4cfc-80d5-dc1430260290
+relationship f600b97d-2834-5382-9513-7fc7acde14af
+	fromColumn: 'Billing Line'.'Client Key'
+	toColumn: Client.'Client Key'
+
+relationship d4eca196-d74d-53e1-8b93-fe62a70377d4
+	fromColumn: 'Billing Line'.'MD Department Key'
+	toColumn: 'MD Department'.'MD Department Key'
+
+relationship dc9cffcd-cb16-5b9b-a526-a4f4f346dc79
+	fromColumn: 'Billing Line'.'Aging Key'
+	toColumn: Aging.'Aging Key'
+
+relationship 503e7219-31d3-54a0-8686-7717ff05148c
+	joinOnDateBehavior: datePartOnly
+	fromColumn: 'Billing Line'.'Invoice Date'
+	toColumn: Date.Date
+
+relationship 5ae7ac71-a725-582c-b65f-9620ef6c1cac
+	fromColumn: 'Billing Line'.'Billing Timing Key'
+	toColumn: 'Billing Timing'.'Billing Timing Key'
+
+relationship a8533044-da6e-5fbc-8713-bab7acfaa6b7
 	isActive: false
 	joinOnDateBehavior: datePartOnly
-	fromColumn: 'Entity Name (Data)'.'Estimated Bill Date'
+	fromColumn: 'Billing Line'.'Estimated Bill Date'
 	toColumn: Date.Date
 
-relationship 0dc17118-0b9f-4778-a87d-1d0ff7a3032b
+relationship 4d4f52c2-265c-531c-8575-a8547d9bbdc3
+	fromColumn: Receipt.'Client Key'
+	toColumn: Client.'Client Key'
+
+relationship a518297f-1bb6-5d89-81d5-5bec3cd1a2b9
+	fromColumn: Receipt.'MD Department Key'
+	toColumn: 'MD Department'.'MD Department Key'
+
+relationship 03074676-95d2-50a0-8093-664f7435645c
+	fromColumn: Receipt.'Aging Key'
+	toColumn: Aging.'Aging Key'
+
+relationship c4aed3d8-2f80-5c45-b1c6-6e416bfa33d1
 	joinOnDateBehavior: datePartOnly
-	fromColumn: 'Entity Name (Data)'.'Invoice Date'
+	fromColumn: Receipt.'Invoice Date'
 	toColumn: Date.Date
 
-relationship dedb62df-b7e8-413e-8277-94e1a546f455
+relationship cea3050d-9fe0-50af-9a4e-294b7f0e58e3
 	isActive: false
 	joinOnDateBehavior: datePartOnly
-	fromColumn: 'Entity Name (Data)'.'Credit Note Date'
+	fromColumn: Receipt.'Receipt Date'
 	toColumn: Date.Date
 
-relationship 2ef15526-6bcb-4ca7-96ad-f730f9dbda17
+relationship 0f5506ca-8117-5f61-a48a-4d4b722de40f
+	fromColumn: 'Credit Note'.'Client Key'
+	toColumn: Client.'Client Key'
+
+relationship 084108bd-f73d-5cb8-8ab9-077ff4814855
+	fromColumn: 'Credit Note'.'MD Department Key'
+	toColumn: 'MD Department'.'MD Department Key'
+
+relationship 12e9d546-8798-567e-808c-a11ca8b5826d
+	fromColumn: 'Credit Note'.'Aging Key'
+	toColumn: Aging.'Aging Key'
+
+relationship ac73ff66-9146-5caa-a2f8-cb2d56533f4d
+	joinOnDateBehavior: datePartOnly
+	fromColumn: 'Credit Note'.'Invoice Date'
+	toColumn: Date.Date
+
+relationship 1af231cb-3c6c-5b15-852a-3fe118fc2698
 	isActive: false
 	joinOnDateBehavior: datePartOnly
-	fromColumn: 'Entity Name (Data)'.'Receipt Date'
+	fromColumn: 'Credit Note'.'Credit Note Date'
 	toColumn: Date.Date
-
-relationship edac1ab2-1a16-462d-b894-fd590e41dda4
-	fromColumn: 'Entity Name (Data)'.'Client Name'
-	toColumn: Client.'Client Name'
-
-relationship a7084fdb-553f-4275-9471-2ebb769f13d2
-	fromColumn: 'Entity Name (Data)'.'Aging Bucket'
-	toColumn: Aging.'Aging Bucket'
-
-relationship d355e99a-f834-4223-b190-c3f154d901a1
-	fromColumn: 'Entity Name (Data)'.'Project Key'
-	toColumn: Project.'Project Key'
-
-relationship d5e4b8c0-da4b-400d-ad39-1dd3ef0d3323
-	fromColumn: 'Entity Name (Data)'.'Billing Timing'
-	toColumn: 'Billing Timing'.Timing

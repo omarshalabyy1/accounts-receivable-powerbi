@@ -1,0 +1,55 @@
+/// One row per managing director and department. It is not a hierarchy with the MD below the department: three MDs work in several departments, so each MD and department pair is a row. Filters the three facts.
+table 'MD Department'
+	lineageTag: 536678d8-8446-5608-8e9f-2ef5a771eac0
+
+	/// Surrogate key of the pair. Hidden: only joins and sorts.
+	column 'MD Department Key'
+		dataType: int64
+		isKey
+		isHidden
+		lineageTag: 203e175a-0bc2-5e62-b570-f30a1834ee74
+		summarizeBy: none
+		sourceColumn: MD Department Key
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Managing director responsible for the billing line. The same name repeats once for each department the MD works in.
+	column 'Managing Director'
+		dataType: string
+		lineageTag: dc4fa751-c2c4-5036-8dcc-b0196cab5d82
+		summarizeBy: none
+		sourceColumn: Managing Director
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Department the managing director bills under.
+	column Department
+		dataType: string
+		lineageTag: 79a44d3c-5b0f-5e38-885f-79fc7d8c7ee3
+		summarizeBy: none
+		sourceColumn: Department
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Drill from Department to Managing Director.
+	hierarchy 'Department Hierarchy'
+		lineageTag: a59b5449-16b9-5bd9-ae41-3a39c673e2d5
+
+		level Department
+			lineageTag: c6966258-1882-5c82-bbf6-6b603ec83034
+			column: Department
+
+		level 'Managing Director'
+			lineageTag: c22a69bf-e51f-58aa-b243-9e22c1116011
+			column: 'Managing Director'
+
+	partition 'MD Department' = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "dim_md_department.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"md_dept_key", Int64.Type}, {"managing_director", type text}, {"department", type text}}, "en-US"),
+				    Renamed = Table.RenameColumns(Typed, {{"md_dept_key", "MD Department Key"}, {"managing_director", "Managing Director"}, {"department", "Department"}})
+				in
+				    Renamed

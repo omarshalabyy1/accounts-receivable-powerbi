@@ -1,0 +1,7 @@
+{
+  "title": "Accounts receivable: billed, collected and still owed",
+  "input": "ar-data.csv",
+  "stored_reference": "pbix-stored.json",
+  "entity_label": "Entity",
+  "as_of_date": "2025-03-29"
+}

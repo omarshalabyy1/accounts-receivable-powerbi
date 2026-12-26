@@ -1,0 +1,152 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 561.2,
+            "y": 780.0
+          },
+          "nodeIndex": "Billing Line",
+          "nodeLineageTag": "edcec7be-3cfd-5b74-b5a9-44f43ddc232c",
+          "size": {
+            "height": 428,
+            "width": 234
+          },
+          "zIndex": 1
+        },
+        {
+          "location": {
+            "x": 1104.0,
+            "y": 840.0
+          },
+          "nodeIndex": "Receipt",
+          "nodeLineageTag": "6eac7cb8-6f1b-5a5d-8910-075f177941bd",
+          "size": {
+            "height": 298,
+            "width": 234
+          },
+          "zIndex": 2
+        },
+        {
+          "location": {
+            "x": 55.2,
+            "y": 840.0
+          },
+          "nodeIndex": "Credit Note",
+          "nodeLineageTag": "6d8fd9a4-8824-53a5-a757-233421203014",
+          "size": {
+            "height": 298,
+            "width": 234
+          },
+          "zIndex": 3
+        },
+        {
+          "location": {
+            "x": 717.6,
+            "y": 150.0
+          },
+          "nodeIndex": "Date",
+          "nodeLineageTag": "570cbcc8-05ab-45a3-903f-44a9aceb41f5",
+          "size": {
+            "height": 298,
+            "width": 234
+          },
+          "zIndex": 4
+        },
+        {
+          "location": {
+            "x": 128.8,
+            "y": 150.0
+          },
+          "nodeIndex": "Client",
+          "nodeLineageTag": "16b8d0c0-862d-5f16-8252-2cf03aa805de",
+          "size": {
+            "height": 168,
+            "width": 234
+          },
+          "zIndex": 5
+        },
+        {
+          "location": {
+            "x": 1288.0,
+            "y": 150.0
+          },
+          "nodeIndex": "MD Department",
+          "nodeLineageTag": "536678d8-8446-5608-8e9f-2ef5a771eac0",
+          "size": {
+            "height": 142,
+            "width": 234
+          },
+          "zIndex": 6
+        },
+        {
+          "location": {
+            "x": 644.0,
+            "y": 1485.0
+          },
+          "nodeIndex": "Aging",
+          "nodeLineageTag": "b436759a-e183-5061-9445-37235d077e99",
+          "size": {
+            "height": 142,
+            "width": 234
+          },
+          "zIndex": 7
+        },
+        {
+          "location": {
+            "x": 947.6,
+            "y": 1485.0
+          },
+          "nodeIndex": "Billing Timing",
+          "nodeLineageTag": "c5a09ee9-068e-538c-9cf2-fdac5d255093",
+          "size": {
+            "height": 116,
+            "width": 234
+          },
+          "zIndex": 8
+        },
+        {
+          "location": {
+            "x": 1435.2,
+            "y": 1485.0
+          },
+          "nodeIndex": "Metric",
+          "nodeLineageTag": "ed1f0876-6d60-42e4-8ecc-e77a110e5e42",
+          "size": {
+            "height": 142,
+            "width": 234
+          },
+          "zIndex": 9
+        },
+        {
+          "location": {
+            "x": 1711.2,
+            "y": 1485.0
+          },
+          "nodeIndex": "_Measures",
+          "nodeLineageTag": "61f3aeb0-21d1-5e1a-b09e-b4dfc527ec58",
+          "size": {
+            "height": 90,
+            "width": 234
+          },
+          "zIndex": 10
+        }
+      ],
+      "name": "All tables",
+      "zoomValue": 50,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "All tables",
+  "defaultDiagram": "All tables"
+}

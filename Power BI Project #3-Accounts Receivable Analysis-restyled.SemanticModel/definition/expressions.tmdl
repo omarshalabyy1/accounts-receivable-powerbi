@@ -1,0 +1,4 @@
+expression DataFolder = "C:\Path\To\accounts-receivable-powerbi\output\" meta [IsParameterQuery = true, Type = "Text", IsParameterQueryRequired = true]
+	lineageTag: 34b24187-0a4a-5466-bd74-549534ef574d
+
+	annotation PBI_ResultType = Text

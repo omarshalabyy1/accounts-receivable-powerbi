@@ -1,90 +1,90 @@
+/// Holds the measures of the report. It has no data.
 table _Measures
-	lineageTag: cfed1224-3762-4d4d-bce0-a98d8538cef2
+	lineageTag: 61f3aeb0-21d1-5e1a-b09e-b4dfc527ec58
 
 	/// Invoiced amount including VAT/GST, before credit notes.
-	measure 'Total Billed Amount' = SUM ( 'Entity Name (Data)'[Billed Amount] )
+	measure 'Total Billed Amount' = SUM ( 'Billing Line'[Billed Amount] )
 		displayFolder: Billing
 		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
-		lineageTag: a61203f7-d856-4b00-9aa7-6a0cee746108
+		lineageTag: 5106a525-412c-5128-93e5-6ae8d51a85c0
 
 	/// Credit notes issued, including VAT/GST.
-	measure 'Total Credit Note Amount' = SUM ( 'Entity Name (Data)'[Credit Note Amount] )
+	measure 'Total Credit Note Amount' = SUM ( 'Credit Note'[Credit Note Amount] )
 		displayFolder: Billing
 		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
-		lineageTag: 9131379a-1bd3-421a-928f-7a1ee23e306f
+		lineageTag: 2d5ad000-f170-523f-bd8d-13f2f983e3d8
 
 	/// Billed amount net of credit notes.
 	measure 'Total Actual Billing Amount' = [Total Billed Amount] - [Total Credit Note Amount]
 		displayFolder: Billing
 		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
-		lineageTag: 294839df-182f-4ca6-8234-4c41cbe2ea17
+		lineageTag: e91e520e-f22d-5d74-a32f-4030649b5c94
 
 	/// Billing planned for the estimated bill date.
-	measure 'Total Planned Billing Amount' = SUM ( 'Entity Name (Data)'[Planned Billing Amount] )
+	measure 'Total Planned Billing Amount' = SUM ( 'Billing Line'[Planned Amount] )
 		displayFolder: Billing
 		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
-		lineageTag: ca5eabfb-e551-415a-b5bb-5793519d3a93
+		lineageTag: 116f5210-6a90-5322-8884-74efc7b3054a
 
-	/// Number of distinct invoices in the current filter context.
-	measure 'Invoice Count' = DISTINCTCOUNTNOBLANK ( 'Entity Name (Data)'[Invoice Number] )
+	/// Number of distinct invoices in the current filter context. An invoice is a project and an invoice number, because the same number is used in more than one project.
+	measure 'Invoice Count' = DISTINCTCOUNTNOBLANK ( 'Billing Line'[Invoice Key] )
 		displayFolder: Billing
 		formatString: 0
-		lineageTag: 4dcc72a0-24e9-42ea-a906-31b37fc84d30
+		lineageTag: 11480aac-d8ab-56ac-bcbb-c3e95ba0748e
 
 	/// Cash received against invoices.
-	measure 'Total Collected Amount' = SUM ( 'Entity Name (Data)'[Collected Amount] )
+	measure 'Total Collected Amount' = SUM ( Receipt[Collected Amount] )
 		displayFolder: Collections
 		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
-		lineageTag: 70097cba-413a-4d1f-99d8-87f277683e6f
+		lineageTag: db86fc84-54c8-5219-921a-16afc4196eae
 
-	/// Amount billed and not yet collected.
-	measure 'Total Outstanding Amount' = SUM ( 'Entity Name (Data)'[Outstanding Amount] )
+	/// Amount billed and not yet collected or credited.
+	measure 'Total Outstanding Amount' = SUM ( 'Billing Line'[Open Balance] )
 		displayFolder: Collections
 		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
-		lineageTag: f4f06bc3-1a04-4b1b-ae12-fbf097ed9bc2
+		lineageTag: ff30bfbe-8d17-52a4-a754-112002b0ff1f
 
 	/// Collected amount as a share of actual billing.
 	measure 'Collection Efficiency' = DIVIDE ( [Total Collected Amount], [Total Actual Billing Amount] )
 		displayFolder: Collections
 		formatString: 0.00%;-0.00%;0.00%
-		lineageTag: 88d940b0-796e-48d1-bb48-00f8284bf82f
+		lineageTag: 0c04d75d-a2db-5fa7-a2dd-90fd88c64a91
 
 	/// Cash by the date it was received (uses the inactive Receipt Date relationship); the other measures follow the invoice date.
-	measure 'Collected by Receipt Date' = CALCULATE ( [Total Collected Amount], USERELATIONSHIP ( 'Entity Name (Data)'[Receipt Date], 'Date'[Date] ) )
+	measure 'Collected by Receipt Date' = CALCULATE ( [Total Collected Amount], USERELATIONSHIP ( Receipt[Receipt Date], 'Date'[Date] ) )
 		displayFolder: Collections
 		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
-		lineageTag: 69869d77-ad66-42fd-be14-a9a8691f0e4e
+		lineageTag: 043791f3-1232-56c6-82da-ff0757177550
 
 	/// Credit notes by the date they were issued (uses the inactive Credit Note Date relationship).
-	measure 'Credit Notes by Credit Note Date' = CALCULATE ( [Total Credit Note Amount], USERELATIONSHIP ( 'Entity Name (Data)'[Credit Note Date], 'Date'[Date] ) )
+	measure 'Credit Notes by Credit Note Date' = CALCULATE ( [Total Credit Note Amount], USERELATIONSHIP ( 'Credit Note'[Credit Note Date], 'Date'[Date] ) )
 		displayFolder: Collections
 		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
-		lineageTag: aa3991eb-df4a-4a92-a943-9899df89f4a5
+		lineageTag: 768b19c4-56a3-54a3-ba29-8b3263a41cea
 
 	/// Rank of each managing director by billed amount (1 = highest).
-	measure 'MD Billing Rank' = RANKX ( ALL ( Project[Project MD] ), [Total Billed Amount], , DESC )
+	measure 'MD Billing Rank' = RANKX ( ALL ( 'MD Department'[Managing Director] ), [Total Billed Amount], , DESC )
 		displayFolder: Ranking
 		formatString: 0
-		lineageTag: b84c335f-8081-4f73-817e-240b912b103b
+		lineageTag: b6ce3329-704b-50e9-b73a-4bc309266c58
 
 	/// Rank of each managing director by outstanding amount (1 = highest).
-	measure 'MD Outstanding Rank' = RANKX ( ALL ( Project[Project MD] ), [Total Outstanding Amount], , DESC )
+	measure 'MD Outstanding Rank' = RANKX ( ALL ( 'MD Department'[Managing Director] ), [Total Outstanding Amount], , DESC )
 		displayFolder: Ranking
 		formatString: 0
-		lineageTag: 66aa9e13-d847-4336-a280-858d450d57d4
+		lineageTag: f0731992-c2db-5486-a145-954976d5c899
 
-	/// Number of distinct projects in the current filter context.
-	measure 'Total Projects' = DISTINCTCOUNTNOBLANK ( 'Entity Name (Data)'[Project Key] )
+	/// Number of distinct projects (project codes) in the current filter context.
+	measure 'Total Projects' = COUNTROWS ( SUMMARIZE ( 'Billing Line', Client[Project Code] ) )
 		displayFolder: Counts
 		formatString: 0
-		lineageTag: 9a65fab2-2739-4963-83d1-18be637764c2
+		lineageTag: 0fefced3-dda8-5603-ad3c-6f539e51c2f4
 
 	/// Number of distinct managing directors in the current filter context.
-	measure 'Number of MDs' = DISTINCTCOUNT ( 'Entity Name (Data)'[Project MD] )
+	measure 'Number of MDs' = COUNTROWS ( SUMMARIZE ( 'Billing Line', 'MD Department'[Managing Director] ) )
 		displayFolder: Counts
 		formatString: 0
-		lineageTag: 1a173318-a5bd-4bd0-ae8b-632966c5f4cb
-
+		lineageTag: bfc76062-db00-54c1-b633-396df65c89c0
 	partition _Measures = m
 		mode: import
 		source =

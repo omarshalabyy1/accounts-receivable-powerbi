@@ -1,35 +1,35 @@
-/// When an invoice was raised against its estimated bill date: early, on time, delayed, or not yet invoiced.
+/// How an invoice compared with its planned bill date: Early, On Time, Delay, or No Invoice for a line not yet invoiced.
 table 'Billing Timing'
-	lineageTag: 27976a6a-dd30-44d2-94e2-3b02757b41f1
+	lineageTag: c5a09ee9-068e-538c-9cf2-fdac5d255093
 
-	column 'Timing'
-		dataType: string
-		lineageTag: e9602ca0-b1ff-4959-8882-46cd2068a155
-		summarizeBy: none
-		sourceColumn: [Timing]
-		sortByColumn: 'Timing Sort'
-
-		annotation SummarizationSetBy = Automatic
-
-	column 'Timing Sort'
+	/// Surrogate key of the timing, also the sort order. Hidden: only joins and sorts.
+	column 'Billing Timing Key'
 		dataType: int64
-		lineageTag: b1d98a1b-52ed-4ee6-a3de-e76d02decaed
+		isKey
+		isHidden
+		lineageTag: e5ca2d26-5456-5aa8-83d1-02b632820797
 		summarizeBy: none
-		sourceColumn: [Timing Sort]
+		sourceColumn: Billing Timing Key
 
 		annotation SummarizationSetBy = Automatic
 
-	partition 'Billing Timing' = calculated
+	/// Early, On Time, Delay or No Invoice.
+	column Timing
+		dataType: string
+		lineageTag: 799b2db4-2fea-5e9d-805e-72fc1ffd8296
+		summarizeBy: none
+		sourceColumn: Timing
+		sortByColumn: 'Billing Timing Key'
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Billing Timing' = m
 		mode: import
 		source =
-				DATATABLE (
-				    "Timing", STRING,
-				    "Timing Sort", INTEGER,
-				    {
-				        { "Early", 1 },
-				        { "On Time", 2 },
-				        { "Delay", 3 },
-				        { "No Invoice", 4 },
-				        { "Unknown", 5 }
-				    }
-				)
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "dim_billing_timing.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"billing_timing_key", Int64.Type}, {"billing_timing", type text}}, "en-US"),
+				    Renamed = Table.RenameColumns(Typed, {{"billing_timing_key", "Billing Timing Key"}, {"billing_timing", "Timing"}})
+				in
+				    Renamed

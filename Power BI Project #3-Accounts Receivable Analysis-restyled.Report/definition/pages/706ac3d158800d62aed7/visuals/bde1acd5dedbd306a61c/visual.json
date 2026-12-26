@@ -20,13 +20,13 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Entity Name (Data)"
+                      "Entity": "Billing Line"
                     }
                   },
                   "Property": "Invoice Number"
                 }
               },
-              "queryRef": "Entity Name (Data).Invoice Number",
+              "queryRef": "Billing Line.Invoice Number",
               "nativeQueryRef": "Invoice Number"
             },
             {
@@ -49,14 +49,15 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Entity Name (Data)"
+                      "Entity": "Date"
                     }
                   },
-                  "Property": "Invoice Date"
+                  "Property": "Date"
                 }
               },
-              "queryRef": "Entity Name (Data).Invoice Date",
-              "nativeQueryRef": "Invoice Date"
+              "queryRef": "Date.Date",
+              "nativeQueryRef": "Invoice Date",
+              "displayName": "Invoice Date"
             }
           ]
         }

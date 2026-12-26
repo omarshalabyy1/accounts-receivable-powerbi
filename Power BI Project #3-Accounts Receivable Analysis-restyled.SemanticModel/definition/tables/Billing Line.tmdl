@@ -1,0 +1,162 @@
+/// One row per billing line: one milestone of a project's billing plan. A line is planned, then invoiced, then ends open, credited or collected. Holds the planned and billed amounts, the open balance and the ageing. Receipts and credit notes sit in their own tables.
+table 'Billing Line'
+	lineageTag: edcec7be-3cfd-5b74-b5a9-44f43ddc232c
+
+	/// Surrogate key of the billing line, numbered in source row order (the source has no line number, and some rows repeat another row exactly, so the order is the only key). Hidden: only joins and sorts.
+	column 'Billing Line Key'
+		dataType: int64
+		isKey
+		isHidden
+		lineageTag: e2a7a09e-5e5d-5684-9dac-d894c940e22e
+		summarizeBy: none
+		sourceColumn: Billing Line Key
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Key of the client this line belongs to. Hidden: use the columns of the table it points to.
+	column 'Client Key'
+		dataType: int64
+		isHidden
+		lineageTag: 539e0ee9-e240-5222-b6c3-6b541c049589
+		summarizeBy: none
+		sourceColumn: Client Key
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Key of the managing director and department responsible for this line. Hidden: use the columns of the table it points to.
+	column 'MD Department Key'
+		dataType: int64
+		isHidden
+		lineageTag: c196104b-9406-5acd-a341-3e16c36615f3
+		summarizeBy: none
+		sourceColumn: MD Department Key
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Key of the ageing band the line falls in as of the report date. Hidden: use the columns of the table it points to.
+	column 'Aging Key'
+		dataType: int64
+		isHidden
+		lineageTag: c9dda34a-c7e9-544c-bd64-0e02df09569b
+		summarizeBy: none
+		sourceColumn: Aging Key
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Key of the billing timing of the line. Hidden: use the columns of the table it points to.
+	column 'Billing Timing Key'
+		dataType: int64
+		isHidden
+		lineageTag: 88c94dc4-8ad8-5e69-b5ae-d4dae7ac2a23
+		summarizeBy: none
+		sourceColumn: Billing Timing Key
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Identifies the invoice (project plus invoice number) the line belongs to; empty until the line is invoiced. The Invoice Count measure counts it. Hidden: use the Invoice Count measure.
+	column 'Invoice Key'
+		dataType: int64
+		isHidden
+		lineageTag: 51492bf7-3368-505b-91ca-7180aa001c15
+		summarizeBy: none
+		sourceColumn: Invoice Key
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Invoice number as issued; empty until the line is invoiced. The same number is used in more than one project, so count invoices with Invoice Count, not by number.
+	column 'Invoice Number'
+		dataType: string
+		lineageTag: bdb3c34a-bb92-5980-95c7-d7755b0e56f1
+		summarizeBy: none
+		sourceColumn: Invoice Number
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Day the line was planned to be billed. Joins to Date as an inactive relationship. Hidden: use Date.
+	column 'Estimated Bill Date'
+		dataType: dateTime
+		isHidden
+		formatString: dd mmm yyyy
+		lineageTag: ffa3baaa-eea1-540a-a1b6-5d4da37c28ab
+		summarizeBy: none
+		sourceColumn: Estimated Bill Date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Day the line was invoiced; empty until invoiced. Joins to Date (active), so every amount follows the invoice date. Hidden: use Date.
+	column 'Invoice Date'
+		dataType: dateTime
+		isHidden
+		formatString: dd mmm yyyy
+		lineageTag: def58113-b6cb-5fb8-a210-edb839df349e
+		summarizeBy: none
+		sourceColumn: Invoice Date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Billing planned for the line, including VAT/GST. Hidden: use the Total Planned Billing Amount measure.
+	column 'Planned Amount'
+		dataType: double
+		isHidden
+		lineageTag: b69723b7-4445-597d-b26c-f04e197f379f
+		summarizeBy: none
+		sourceColumn: Planned Amount
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Invoiced amount including VAT/GST, before credit notes; empty until invoiced. Hidden: use the Total Billed Amount measure.
+	column 'Billed Amount'
+		dataType: double
+		isHidden
+		lineageTag: 30743e78-b7e6-596b-bb58-023934345a07
+		summarizeBy: none
+		sourceColumn: Billed Amount
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Billed amount not yet collected or credited, as stored in the source. Equals billed minus credit note minus collected on every line. Hidden: use the Total Outstanding Amount measure.
+	column 'Open Balance'
+		dataType: double
+		isHidden
+		lineageTag: 86949ece-2bad-5266-89ca-5359ad4bb201
+		summarizeBy: none
+		sourceColumn: Open Balance
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Days from the due date (invoice date plus the client's payment days) to the day the line was settled by a receipt or credit note, or to the report date while it is open. Negative means paid early; empty until invoiced.
+	column 'Overdue Days'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 1141a655-e344-5b22-a71b-f157b00db063
+		summarizeBy: none
+		sourceColumn: Overdue Days
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Days from the planned bill date to the invoice date; negative means billed early; empty until invoiced.
+	column 'Billing Delay Days'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 277af46a-e5e4-54b2-a928-a488c4d1a373
+		summarizeBy: none
+		sourceColumn: Billing Delay Days
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Billing Line' = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "fact_billing_line.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"billing_line_key", Int64.Type}, {"client_key", Int64.Type}, {"md_dept_key", Int64.Type}, {"aging_key", Int64.Type}, {"billing_timing_key", Int64.Type}, {"invoice_key", Int64.Type}, {"invoice_number", type text}, {"estimated_bill_date", type date}, {"invoice_date", type date}, {"planned_amount", type number}, {"billed_amount", type number}, {"open_balance", type number}, {"overdue_days", Int64.Type}, {"billing_delay_days", Int64.Type}}, "en-US"),
+				    Renamed = Table.RenameColumns(Typed, {{"billing_line_key", "Billing Line Key"}, {"client_key", "Client Key"}, {"md_dept_key", "MD Department Key"}, {"aging_key", "Aging Key"}, {"billing_timing_key", "Billing Timing Key"}, {"invoice_key", "Invoice Key"}, {"invoice_number", "Invoice Number"}, {"estimated_bill_date", "Estimated Bill Date"}, {"invoice_date", "Invoice Date"}, {"planned_amount", "Planned Amount"}, {"billed_amount", "Billed Amount"}, {"open_balance", "Open Balance"}, {"overdue_days", "Overdue Days"}, {"billing_delay_days", "Billing Delay Days"}})
+				in
+				    Renamed

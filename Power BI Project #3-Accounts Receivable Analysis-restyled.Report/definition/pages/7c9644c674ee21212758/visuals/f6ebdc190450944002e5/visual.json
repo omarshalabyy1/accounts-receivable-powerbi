@@ -35,14 +35,14 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Project"
+                      "Entity": "MD Department"
                     }
                   },
-                  "Property": "Project Department"
+                  "Property": "Department"
                 }
               },
-              "queryRef": "Project.Project Department",
-              "nativeQueryRef": "Project Department",
+              "queryRef": "MD Department.Department",
+              "nativeQueryRef": "Department",
               "active": true
             },
             {
@@ -50,14 +50,14 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Project"
+                      "Entity": "MD Department"
                     }
                   },
-                  "Property": "Project MD"
+                  "Property": "Managing Director"
                 }
               },
-              "queryRef": "Project.Project MD",
-              "nativeQueryRef": "Project MD",
+              "queryRef": "MD Department.Managing Director",
+              "nativeQueryRef": "Managing Director",
               "active": true
             },
             {
@@ -65,13 +65,13 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Project"
+                      "Entity": "Client"
                     }
                   },
                   "Property": "Project Code"
                 }
               },
-              "queryRef": "Project.Project Code",
+              "queryRef": "Client.Project Code",
               "nativeQueryRef": "Project Code",
               "active": true
             },
@@ -187,7 +187,7 @@
           },
           {
             "queryRefs": [
-              "Project.Project Department"
+              "MD Department.Department"
             ],
             "isCollapsed": true,
             "identityKeys": [
@@ -195,10 +195,10 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Project"
+                      "Entity": "MD Department"
                     }
                   },
-                  "Property": "Project Department"
+                  "Property": "Department"
                 }
               }
             ],
@@ -206,7 +206,7 @@
           },
           {
             "queryRefs": [
-              "Project.Project MD"
+              "MD Department.Managing Director"
             ],
             "isCollapsed": true,
             "identityKeys": [
@@ -214,10 +214,10 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Project"
+                      "Entity": "MD Department"
                     }
                   },
-                  "Property": "Project MD"
+                  "Property": "Managing Director"
                 }
               }
             ],
@@ -225,7 +225,7 @@
           },
           {
             "queryRefs": [
-              "Project.Project Code"
+              "Client.Project Code"
             ],
             "isCollapsed": true,
             "isPinned": true

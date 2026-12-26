@@ -1,0 +1,110 @@
+/// One row per credit note applied to a billing line. A credited line is credited for its whole billed amount and has no receipt; one credit note number can cover several lines.
+table 'Credit Note'
+	lineageTag: 6d8fd9a4-8824-53a5-a757-233421203014
+
+	/// Surrogate key of the credit note row. Hidden: only joins and sorts.
+	column 'Credit Note Key'
+		dataType: int64
+		isKey
+		isHidden
+		lineageTag: 660b3d12-7fe5-5304-82e8-ab36d012aa41
+		summarizeBy: none
+		sourceColumn: Credit Note Key
+
+		annotation SummarizationSetBy = Automatic
+
+	/// The billing line this credit note reversed. Not a relationship: the facts share dimensions instead. Hidden: kept to trace the row back to its line.
+	column 'Billing Line Key'
+		dataType: int64
+		isHidden
+		lineageTag: bf8063e9-c17f-5c4a-ae94-bba5e5a211fe
+		summarizeBy: none
+		sourceColumn: Billing Line Key
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Key of the client of the line. Hidden: use the columns of the table it points to.
+	column 'Client Key'
+		dataType: int64
+		isHidden
+		lineageTag: 294d300c-ff44-561c-b82c-0d17a9a599b8
+		summarizeBy: none
+		sourceColumn: Client Key
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Key of the managing director and department of the line. Hidden: use the columns of the table it points to.
+	column 'MD Department Key'
+		dataType: int64
+		isHidden
+		lineageTag: aba2026b-79c5-547f-a970-5102873022b8
+		summarizeBy: none
+		sourceColumn: MD Department Key
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Key of the ageing band of the line. Hidden: use the columns of the table it points to.
+	column 'Aging Key'
+		dataType: int64
+		isHidden
+		lineageTag: fb1af215-641c-5929-b6c9-aba331f0171a
+		summarizeBy: none
+		sourceColumn: Aging Key
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Invoice date of the credited line. Joins to Date (active), so credit notes follow the invoice date like every other amount. Hidden: use Date.
+	column 'Invoice Date'
+		dataType: dateTime
+		isHidden
+		formatString: dd mmm yyyy
+		lineageTag: 59f16eae-e012-5701-9e42-4e6980f7deb2
+		summarizeBy: none
+		sourceColumn: Invoice Date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Day the credit note was issued. Joins to Date as an inactive relationship, used by Credit Notes by Credit Note Date. Hidden: use Date.
+	column 'Credit Note Date'
+		dataType: dateTime
+		isHidden
+		formatString: dd mmm yyyy
+		lineageTag: 294bcf86-5ab3-5ff8-ada4-42e4f1c4e5f9
+		summarizeBy: none
+		sourceColumn: Credit Note Date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Credit note reference as issued. One number can appear on several rows.
+	column 'Credit Note Number'
+		dataType: string
+		lineageTag: 44563d3a-b263-582a-a9d5-bf634b0953d9
+		summarizeBy: none
+		sourceColumn: Credit Note Number
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Amount credited, including VAT/GST. Hidden: use the Total Credit Note Amount measure.
+	column 'Credit Note Amount'
+		dataType: double
+		isHidden
+		lineageTag: f5fd55b6-cb1e-504a-86cd-6e0d8a6bfa67
+		summarizeBy: none
+		sourceColumn: Credit Note Amount
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Credit Note' = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "fact_credit_note.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"credit_note_key", Int64.Type}, {"billing_line_key", Int64.Type}, {"client_key", Int64.Type}, {"md_dept_key", Int64.Type}, {"aging_key", Int64.Type}, {"invoice_date", type date}, {"credit_note_date", type date}, {"credit_note_number", type text}, {"credit_note_amount", type number}}, "en-US"),
+				    Renamed = Table.RenameColumns(Typed, {{"credit_note_key", "Credit Note Key"}, {"billing_line_key", "Billing Line Key"}, {"client_key", "Client Key"}, {"md_dept_key", "MD Department Key"}, {"aging_key", "Aging Key"}, {"invoice_date", "Invoice Date"}, {"credit_note_date", "Credit Note Date"}, {"credit_note_number", "Credit Note Number"}, {"credit_note_amount", "Credit Note Amount"}})
+				in
+				    Renamed

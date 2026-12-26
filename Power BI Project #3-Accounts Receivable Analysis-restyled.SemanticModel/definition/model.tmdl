@@ -1,23 +1,26 @@
 model Model
 	culture: en-US
 	defaultPowerBIDataSourceVersion: powerBI_V3
+	discourageImplicitMeasures
 	sourceQueryCulture: en-US
 	dataAccessOptions
 		legacyRedirects
 		returnErrorValuesAsNull
 
-annotation PBI_QueryOrder = ["Entity Name (Data)","_Measures"]
+annotation PBI_QueryOrder = ["DataFolder", "Billing Line", "Receipt", "Credit Note", "Client", "MD Department", "Aging", "Billing Timing", "_Measures"]
 
 annotation __PBI_TimeIntelligenceEnabled = 0
 
 annotation PBI_ProTooling = ["DevMode"]
 
-ref table 'Entity Name (Data)'
-ref table _Measures
+ref table 'Billing Line'
+ref table Receipt
+ref table 'Credit Note'
 ref table Date
-ref table 'Metric'
-ref table Aging
-ref table Project
-ref table 'Billing Timing'
 ref table Client
-
+ref table 'MD Department'
+ref table Aging
+ref table 'Billing Timing'
+ref table Metric
+ref table _Measures
+ref expression DataFolder

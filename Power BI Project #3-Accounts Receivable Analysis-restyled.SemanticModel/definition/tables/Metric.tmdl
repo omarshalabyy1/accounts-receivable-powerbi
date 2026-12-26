@@ -1,6 +1,8 @@
+/// Field parameter that switches the charts between collected and outstanding amounts.
 table 'Metric'
 	lineageTag: ed1f0876-6d60-42e4-8ecc-e77a110e5e42
 
+	/// The amount shown: Collected Amount or Outstanding Amount. Put it on a slicer to switch the chart.
 	column 'Metric'
 		lineageTag: 4c81cced-f437-47d3-a860-abe90a65254c
 		summarizeBy: none
@@ -12,6 +14,7 @@ table 'Metric'
 
 		annotation SummarizationSetBy = Automatic
 
+	/// The measure behind each choice (the field parameter itself).
 	column 'Metric Fields'
 		isHidden
 		lineageTag: a4d513ed-4768-4e38-a97b-be795dcfe412
@@ -27,6 +30,7 @@ table 'Metric'
 
 		annotation SummarizationSetBy = Automatic
 
+	/// Order of the choices.
 	column 'Metric Order'
 		isHidden
 		formatString: 0
